@@ -10,4 +10,4 @@ RUN chmod +x gradlew && ./gradlew bootJar -x test
 
 EXPOSE 8761
 
-CMD ["java", "-jar", "build/libs/demo-0.0.1-SNAPSHOT.jar"]
+CMD ["java", "-jar", "config-server/build/libs/config-server-0.0.1-SNAPSHOT.jar"]
