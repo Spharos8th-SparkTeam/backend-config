@@ -8,6 +8,6 @@ COPY . .
 # 실행 권한 부여
 RUN chmod +x gradlew && ./gradlew bootJar -x test
 
-EXPOSE 8761
+EXPOSE 8888
 
 CMD ["java", "-jar", "config-server/build/libs/config-server-0.0.1-SNAPSHOT.jar"]
