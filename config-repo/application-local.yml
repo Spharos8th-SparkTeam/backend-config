@@ -1,5 +1,10 @@
-# 로컬 Eureka 주소는 환경변수로 주입한다
+# 로컬 Eureka. 주소는 환경변수로 주입하고, 없으면 localhost를 쓴다.
 eureka:
   client:
+    register-with-eureka: true
+    fetch-registry: true
     service-url:
-      defaultZone: ${EUREKA_URL}
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
