@@ -1,0 +1,131 @@
+
+name: Java CI with Gradle
+
+on:
+  push:
+    branches: ["main", "develop"]
+  # pull_request:
+  #   types: [closed]
+  #   branches: ["main", "develop"]
+
+permissions:
+  contents: read
+
+jobs:
+  CI-CD:
+    if: github.event_name == 'push'
+    # if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        # with:
+        #   ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: docker build & docker hub push
+        run: |
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+          docker build -t "${{ secrets.DOCKER_USERNAME }}/config-server:${{ github.run_number }}" .
+          docker push "${{ secrets.DOCKER_USERNAME }}/config-server:${{ github.run_number }}"
+
+  Deploy-Dev:
+    needs: CI-CD
+    if: github.ref_name == 'develop'
+    # if: github.event.pull_request.base.ref == 'develop'
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Deploy to develop
+        shell: powershell
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+          IMAGE_TAG: ${{ github.run_number }}
+        run: |
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          $image = "$env:DOCKER_USERNAME/config-server:$env:IMAGE_TAG"
+
+          docker pull $image
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          $network = @(
+            docker network ls --format "{{.Name}}" |
+              Where-Object { $_ -eq "spharos" }
+          )
+          if ($network.Count -eq 0) {
+            docker network create spharos
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+          $container = @(
+            docker ps -a --filter "name=config-server" --format "{{.Names}}" |
+              Where-Object { $_ -eq "config-server" }
+          )
+          if ($container.Count -gt 0) {
+            docker rm -f config-server
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+          docker run -d `
+            --name config-server `
+            --restart unless-stopped `
+            --network spharos `
+            -p 127.0.0.1:8888:8888 `
+            -e SERVER_PORT=8888 `
+            -e CONFIG_GIT_URI=https://github.com/Spharos8th-SparkTeam/backend-config.git `
+            -e CONFIG_GIT_LABEL=develop `
+            -e SPRING_PROFILES_ACTIVE=dev `
+            $image
+
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check Config Server Container
+        shell: powershell
+        run: |
+          docker ps --filter "name=^/config-server$"
+
+  Deploy-Prod:
+    needs: CI-CD
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to prod
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOST_EC2 }}
+          username: ubuntu
+          key: ${{ secrets.EC2_KEY }}
+          port: 22
+          script: |
+            set -eu
+
+            IMAGE="${{ secrets.DOCKER_USERNAME }}/config-server:${{ github.run_number }}"
+
+            echo "${{ secrets.DOCKER_PASSWORD }}" | sudo docker login \
+              -u "${{ secrets.DOCKER_USERNAME }}" \
+              --password-stdin
+
+            sudo docker pull "$IMAGE"
+
+            sudo docker network inspect spharos >/dev/null 2>&1 \
+              || sudo docker network create spharos
+
+            sudo docker rm -f config-server 2>/dev/null || true
+
+            sudo docker run -d \
+              --name config-server \
+              --restart unless-stopped \
+              --network spharos \
+              -p 127.0.0.1:8888:8888 \
+              -e SERVER_PORT=8888 \
+              -e CONFIG_GIT_URI=https://github.com/Spharos8th-SparkTeam/backend-config.git \
+              -e CONFIG_GIT_LABEL=main \
+              -e SPRING_PROFILES_ACTIVE=prod \
+              "$IMAGE"
+
+            test "$(sudo docker inspect -f '{{.State.Running}}' config-server)" = true
+            sudo docker ps --filter "name=^/config-server$"
+            sudo docker logs --tail 30 config-server
