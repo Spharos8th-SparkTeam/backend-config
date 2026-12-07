@@ -30,7 +30,7 @@ jobs:
 
   Deploy-Dev:
     needs: CI-CD
-    if: github.ref_name == 'develop'
+    if: github.ref_name == 'main'
     # if: github.event.pull_request.base.ref == 'develop'
     runs-on: [self-hosted, Windows, X64]
 
