@@ -34,8 +34,8 @@ management:
 stripe:
   secret-key: ${STRIPE_SECRET_KEY}
   webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
-  success-url: ${STRIPE_CHECKOUT_SUCCESS_URL:http://localhost:3000/payments/success}
-  cancel-url: ${STRIPE_CHECKOUT_CANCEL_URL:http://localhost:3000/payments/cancel}git 
+  success-url: ${STRIPE_CHECKOUT_SUCCESS_URL}
+  cancel-url: ${STRIPE_CHECKOUT_CANCEL_URL}
 
 logging:
   charset:
