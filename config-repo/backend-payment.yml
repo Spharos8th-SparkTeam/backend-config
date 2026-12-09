@@ -30,3 +30,14 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  success-url: ${STRIPE_CHECKOUT_SUCCESS_URL:http://localhost:3000/payments/success}
+  cancel-url: ${STRIPE_CHECKOUT_CANCEL_URL:http://localhost:3000/payments/cancel}git 
+
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
