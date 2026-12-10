@@ -7,3 +7,7 @@ spring:
 stripe:
   success-url: https://dev-frontend-user-lemon.vercel.app/payments/success
   cancel-url: https://dev-frontend-user-lemon.vercel.app/payments/cancel
+
+logging:
+  level:
+    com.spark.backend_payment: INFO

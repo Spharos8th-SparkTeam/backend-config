@@ -7,3 +7,7 @@ spring:
 stripe:
   success-url: https://www.respark.shop/payments/success
   cancel-url: https://www.respark.shop/payments/cancel
+
+logging:
+  level:
+    com.spark.backend_payment: INFO
