@@ -3,3 +3,7 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+
+stripe:
+  success-url: https://dev-frontend-user-lemon.vercel.app/payments/success
+  cancel-url: https://dev-frontend-user-lemon.vercel.app/payments/cancel
