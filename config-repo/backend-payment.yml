@@ -30,3 +30,12 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
