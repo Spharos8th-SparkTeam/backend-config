@@ -5,6 +5,7 @@ spring:
     show-sql: false
 
 stripe:
+  environment: dev
   success-url: https://dev-frontend-user-lemon.vercel.app/payments/success
   cancel-url: https://dev-frontend-user-lemon.vercel.app/payments/cancel
 

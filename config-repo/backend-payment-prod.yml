@@ -5,6 +5,7 @@ spring:
     show-sql: false
 
 stripe:
+  environment: prod
   success-url: https://www.respark.shop/payments/success
   cancel-url: https://www.respark.shop/payments/cancel
 
