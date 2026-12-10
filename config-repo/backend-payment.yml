@@ -33,7 +33,7 @@ management:
 
 stripe:
   secret-key: ${STRIPE_SECRET_KEY}
-  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
   environment: ${STRIPE_ENVIRONMENT}
 
 logging:
