@@ -10,3 +10,7 @@ spring:
 stripe:
   success-url: http://localhost:3000/payments/success
   cancel-url: http://localhost:3000/payments/cancel
+
+logging:
+  level:
+    com.spark.backend_payment: DEBUG
