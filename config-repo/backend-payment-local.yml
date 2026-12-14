@@ -2,7 +2,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -14,3 +14,4 @@ stripe:
 logging:
   level:
     com.spark.backend_payment: DEBUG
+    org.hibernate.SQL: DEBUG
