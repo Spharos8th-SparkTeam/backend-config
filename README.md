@@ -10,7 +10,7 @@ ReSpark의 설정 서버와 공통 Java 라이브러리를 둔다. Config Server
 - 공통 설정과 서비스별 설정 분리
 - Actuator `health`, `info`
 
-Spring Cloud Bus와 동적 설정 갱신은 포함하지 않는다. 결제 설정에는 Kafka를 넣지 않는다.
+Spring Cloud Bus와 동적 설정 갱신은 포함하지 않는다. 결제 Kafka 설정은 `config-repo/backend-payment.yml`에만 두고, 공통 `application.yml`에는 넣지 않는다. Broker 주소는 `${KAFKA_BOOTSTRAP_SERVERS}`로 참조하며 기본값은 두지 않는다.
 
 ## 기술 스택
 
